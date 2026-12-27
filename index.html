@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FOKAT PAISA - Earn & Rewards</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-light: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #22c55e;
+      --primary-dark: #16a34a;
+      --accent: #eab308;
+      --danger: #ef4444;
+      --info: #3b82f6;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 85px; -webkit-tap-highlight-color: transparent; }
+
+    .header {
+      background: linear-gradient(135deg, #065f46, #0f172a);
+      padding: 18px 16px;
+      border-bottom: 1px solid #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand { font-size: 1.15rem; font-weight: 800; color: #4ade80; letter-spacing: 0.5px; }
+    .user-badge { font-size: 0.78rem; color: var(--muted); }
+    .coin-pill {
+      background: rgba(234, 179, 8, 0.15);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .container { padding: 14px; max-width: 520px; margin: 0 auto; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid #334155;
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .card h3 { font-size: 1rem; margin-bottom: 6px; }
+    .muted { color: var(--muted); font-size: 0.85rem; line-height: 1.4; }
+
+    .balance-box { text-align: center; padding: 22px 16px; background: linear-gradient(135deg, #1e293b, #0f172a); border: 1px solid #4ade8044; }
+    .balance-num { font-size: 2.3rem; font-weight: 800; color: var(--accent); margin: 6px 0; }
+    .inr-eq { font-size: 0.9rem; color: #4ade80; font-weight: 600; }
+
+    .btn {
+      width: 100%;
+      padding: 12px 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+      margin-top: 10px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #052e16; }
+    .btn-accent { background: var(--accent); color: #422006; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-info { background: var(--info); color: #fff; }
+    .btn-sm { width: auto; padding: 7px 12px; font-size: 0.8rem; margin-top: 0; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .task-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--card-light);
+      padding: 12px;
+      border-radius: 10px;
+      margin-top: 10px;
+    }
+    .task-title { font-size: 0.92rem; font-weight: 600; }
+    .task-reward { font-size: 0.8rem; color: var(--accent); font-weight: 700; }
+
+    .input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: var(--text);
+      margin-top: 8px;
+      font-size: 0.92rem;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .stat-box { background: var(--card-light); padding: 12px; border-radius: 10px; text-align: center; }
+    .stat-val { font-size: 1.3rem; font-weight: 800; color: #4ade80; }
+    .stat-lbl { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; }
+    .badge-pending { background: #eab30833; color: #facc15; }
+    .badge-approved { background: #22c55e33; color: #4ade80; }
+    .badge-rejected { background: #ef444433; color: #f87171; }
+
+    .row-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .list-item { background: var(--card-light); padding: 12px; border-radius: 10px; margin-top: 10px; font-size: 0.85rem; }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #0f172a;
+      border-top: 1px solid #334155;
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px;
+      z-index: 20;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.72rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+    .nav-btn span.icon { font-size: 1.2rem; }
+    .nav-btn.active { color: var(--primary); font-weight: 700; }
+
+    .toast {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #16a34a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: none;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 90;
+    }
+    .modal-box {
+      background: var(--card);
+      border: 1px solid #475569;
+      border-radius: 16px;
+      padding: 22px;
+      width: 100%;
+      max-width: 340px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div>
+      <div class="brand">💸 FOKAT PAISA</div>
+      <div class="user-badge" id="userInfo">Loading user...</div>
+    </div>
+    <div class="coin-pill">🪙 <span id="headerCoins">0</span></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Simulated Ad Modal -->
+  <div class="modal" id="adModal">
+    <div class="modal-box">
+      <h3>🎬 Watching Rewarded Ad</h3>
+      <p class="muted" style="margin-top:8px;">Real launch mein yahan Adsgram / Monetag video chalega.</p>
+      <div style="font-size:2.4rem; font-weight:800; color:var(--accent); margin:18px 0;" id="adTimer">5s</div>
+      <button class="btn btn-primary" id="claimAdBtn" disabled onclick="claimAdReward()">Wait...</button>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- EARN TAB -->
+    <div id="tab-earn" class="tab-content active">
+      <div class="card balance-box">
+        <div class="muted">Total Balance</div>
+        <div class="balance-num">🪙 <span id="mainCoins">0</span></div>
+        <div class="inr-eq">≈ ₹<span id="inrValue">0.00</span> (100 Coins = ₹1)</div>
+      </div>
+
+      <div class="card">
+        <h3>📅 Daily Check-in Bonus</h3>
+        <p class="muted">Roz app kholo aur +25 Coins pao.</p>
+        <button class="btn btn-accent" id="checkinBtn" onclick="claimDailyCheckin()">Claim +25 Coins</button>
+      </div>
+
+      <div class="card">
+        <h3>🎬 Watch Video & Earn</h3>
+        <p class="muted">Chhota ad dekho aur har baar +15 Coins kamao.</p>
+        <button class="btn btn-primary" onclick="watchAd()">Watch Ad (+15 Coins)</button>
+      </div>
+    </div>
+
+    <!-- TASKS TAB -->
+    <div id="tab-tasks" class="tab-content">
+      <div class="card">
+        <h3>🎯 Available Tasks</h3>
+        <p class="muted">Task complete karke instant coins pao.</p>
+        <div id="taskList"></div>
+      </div>
+    </div>
+
+    <!-- REFER TAB -->
+    <div id="tab-refer" class="tab-content">
+      <div class="card">
+        <h3>👥 Invite Friends & Earn</h3>
+        <p class="muted">Har friend join hone par aapko milenge <strong>+100 Coins</strong>.</p>
+        <input class="input" id="refLinkInput" readonly />
+        <button class="btn btn-primary" onclick="copyRefLink()">Copy Referral Link</button>
+      </div>
+      <div class="card">
+        <h3>📊 Your Referral Stats</h3>
+        <div class="grid-2" style="margin-top:10px; margin-bottom:0;">
+          <div class="stat-box">
+            <div class="stat-val" id="refCount">0</div>
+            <div class="stat-lbl">Invited Friends</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="refEarned">0</div>
+            <div class="stat-lbl">Coins Earned</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WALLET TAB -->
+    <div id="tab-wallet" class="tab-content">
+      <div class="card">
+        <h3>🏦 Withdraw Money</h3>
+        <p class="muted">Minimum withdrawal: <strong>1000 Coins (₹10)</strong>. Manual verification ke baad payment send hoga.</p>
+        <select class="input" id="withdrawMethod">
+          <option value="UPI">UPI (PhonePe / GPay / Paytm)</option>
+          <option value="Amazon Gift Card">Amazon Gift Card</option>
+        </select>
+        <input class="input" id="withdrawAccount" placeholder="Enter UPI ID or Email" />
+        <input class="input" id="withdrawCoins" type="number" placeholder="Coins (e.g. 1000)" min="1000" />
+        <button class="btn btn-primary" onclick="requestWithdrawal()">Submit Withdrawal Request</button>
+      </div>
+
+      <div class="card">
+        <h3>📜 My Withdrawal History</h3>
+        <div id="myWithdrawals"></div>
+      </div>
+    </div>
+
+    <!-- ADMIN TAB -->
+    <div id="tab-admin" class="tab-content">
+      <div id="adminLock" class="card">
+        <h3>🔒 Admin Panel Login</h3>
+        <p class="muted">Demo PIN: <strong>1234</strong> (Code mein <code>ADMIN_PIN</code> badal sakte ho).</p>
+        <input class="input" type="password" id="adminPinInput" placeholder="Enter Admin PIN" />
+        <button class="btn btn-info" onclick="unlockAdmin()">Unlock Dashboard</button>
+      </div>
+
+      <div id="adminDashboard" style="display:none;">
+        <div class="grid-2">
+          <div class="stat-box">
+            <div class="stat-val" id="statUsers">0</div>
+            <div class="stat-lbl">Total Users</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statPending" style="color:var(--accent);">0</div>
+            <div class="stat-lbl">Pending Withdrawals</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statApproved">0</div>
+            <div class="stat-lbl">Approved Payouts</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statCoins">0</div>
+            <div class="stat-lbl">Total Coins</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>💸 Withdrawal Requests</h3>
+          <div id="adminWithdrawals"></div>
+        </div>
+
+        <div class="card">
+          <h3>👤 Users List</h3>
+          <div id="adminUsersList"></div>
+        </div>
+
+        <button class="btn btn-danger" onclick="lockAdmin()">Lock Admin Panel
