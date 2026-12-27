@@ -321,4 +321,28 @@
           <div id="adminUsersList"></div>
         </div>
 
-        <button class="btn btn-danger" onclick="lockAdmin()">Lock Admin Panel
+        <button class="btn btn-danger" onclick="lock
+          <script>
+(function initTelegramUser() {
+  const badge = document.getElementById("userInfo");
+  try {
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+    const u = tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
+    if (badge) {
+      if (u) {
+        const name = [u.first_name, u.last_name].filter(Boolean).join(" ").trim();
+        badge.textContent = name || (u.username ? `@${u.username}` : `ID ${u.id}`);
+      } else {
+        badge.textContent = "Guest User";
+      }
+    }
+  } catch (e) {
+    if (badge) badge.textContent = "Guest User";
+  }
+})();
+</script>
+
